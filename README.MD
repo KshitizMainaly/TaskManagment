@@ -116,4 +116,12 @@ git clone https://github.com/yourusername/task-manager-api.git
 cd task-manager-api
 npm install
 
+## Run
+
+```bash
+npm run dev
+# or
+npm start
+```
+
 

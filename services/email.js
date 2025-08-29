@@ -1,25 +1,29 @@
 const nodemailer = require('nodemailer');
 const logger = require('../utils/logger');
 
-// Create transporter
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: process.env.EMAIL_PORT,
-  secure: process.env.EMAIL_PORT === 465,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
+// Create transporter (use stub in tests)
+const transporter = process.env.NODE_ENV === 'test'
+  ? { sendMail: async () => ({ accepted: [process.env.EMAIL_FROM || 'test@example.com'] }) }
+  : nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT),
+      secure: Number(process.env.EMAIL_PORT) === 465,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      }
+    });
 
 // Verify transporter
-transporter.verify((error) => {
-  if (error) {
-    logger.error('Email transporter verification failed:', error);
-  } else {
-    logger.info('Email transporter is ready');
-  }
-});
+if (process.env.NODE_ENV !== 'test' && transporter.verify) {
+  transporter.verify((error) => {
+    if (error) {
+      logger.error('Email transporter verification failed:', error);
+    } else {
+      logger.info('Email transporter is ready');
+    }
+  });
+}
 
 exports.sendStatusChangeEmail = async (toEmail, taskTitle, oldStatus, newStatus) => {
   try {

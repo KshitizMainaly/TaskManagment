@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Task = require("../models/Task");
 const { handleControllerError } = require("../utils/helpers");
 const logger = require("../utils/logger");
 

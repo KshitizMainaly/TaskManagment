@@ -2,22 +2,26 @@ const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
-// Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
+// Configure Cloudinary (skipped during test)
+if (process.env.NODE_ENV !== 'test') {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+  });
+}
 
-// Configure storage
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'task-manager/attachments',
-    allowed_formats: ['jpg', 'jpeg', 'png', 'pdf'],
-    resource_type: 'auto'
-  }
-});
+// Configure storage (use memory storage in tests)
+const storage = process.env.NODE_ENV === 'test'
+  ? multer.memoryStorage()
+  : new CloudinaryStorage({
+      cloudinary: cloudinary,
+      params: {
+        folder: 'task-manager/attachments',
+        allowed_formats: ['jpg', 'jpeg', 'png', 'pdf'],
+        resource_type: 'auto'
+      }
+    });
 
 // File filter
 const fileFilter = (req, file, cb) => {

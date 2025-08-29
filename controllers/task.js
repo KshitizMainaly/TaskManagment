@@ -1,5 +1,6 @@
 const Task = require("../models/Task");
 const Category = require("../models/Category");
+const User = require("../models/User");
 const {
   sendStatusChangeEmail,
   sendDueDateReminder,
@@ -217,9 +218,9 @@ exports.uploadAttachment = async (req, res) => {
     }
 
     task.attachments.push({
-      url: req.file.path,
+      url: process.env.NODE_ENV === 'test' ? 'memory://file' : req.file.path,
       fileType: req.file.mimetype,
-      publicId: req.file.filename,
+      publicId: process.env.NODE_ENV === 'test' ? 'memory-file' : req.file.filename,
     });
 
     await task.save();
@@ -250,8 +251,10 @@ exports.deleteAttachment = async (req, res) => {
     }
 
     // Delete from Cloudinary
-    const cloudinary = require("cloudinary").v2;
-    await cloudinary.uploader.destroy(attachment.publicId);
+    if (process.env.NODE_ENV !== 'test') {
+      const cloudinary = require("cloudinary").v2;
+      await cloudinary.uploader.destroy(attachment.publicId);
+    }
 
     // Remove attachment
     task.attachments.pull(req.params.attachmentId);

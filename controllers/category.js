@@ -1,4 +1,5 @@
 const Category = require("../models/Category");
+const Task = require("../models/Task");
 const { handleControllerError } = require("../utils/helpers");
 const logger = require("../utils/logger");
 
